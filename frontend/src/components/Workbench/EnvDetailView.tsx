@@ -1,6 +1,7 @@
+import { useLanguage } from '../../i18n/Language';
 import { AlertTriangle, Play, PlugZap, RefreshCw, Settings2, ShieldBan, ShieldCheck, Square } from 'lucide-react';
 import type { config, main } from '../../wailsjs/go/models';
-import { kindFullLabel } from '../../types/workbench';
+import { boundExitLabel, kindFullLabel } from '../../types/workbench';
 import { StatusHero } from '../StatusHero';
 import { CheckPanel } from '../CheckPanel';
 import { FirstRunCard } from '../FirstRunCard';
@@ -48,6 +49,7 @@ export function EnvDetailView({
   onResumeApp,
   onCloseAppProcesses,
 }: EnvDetailViewProps) {
+  const { t } = useLanguage();
   const globalStatus = dashboard.state?.status ?? 'IDLE';
   const profiles = dashboard.config?.profiles ?? [];
   const defaultProfile =
@@ -56,7 +58,7 @@ export function EnvDetailView({
     dashboard.config?.activeProfileId === '__subscription_only__' ||
     dashboard.config?.subscription?.upstreamMode === 'subscription_only' ||
     !defaultProfile
-      ? '仅前置订阅代理'
+      ? t('仅前置订阅代理')
       : defaultProfile.name;
 
   const isConnected = globalStatus === 'READY' || globalStatus === 'RUNNING';
@@ -82,7 +84,7 @@ export function EnvDetailView({
     effectiveProfileId === '__subscription_only__' || effectiveProfileId === '__direct_bypass__'
       ? undefined
       : profiles.find((p) => p.id === effectiveProfileId);
-  const exitDisplayName = runtime?.boundProfileName || defaultExitLabel;
+  const exitDisplayName = boundExitLabel(runtime?.boundProfileName, app.profileId, t) || defaultExitLabel;
   const hasActiveDomainRules = (app.domainRoutes ?? []).some(
     (r) => r.enabled && (r.domains?.length ?? 0) > 0 && Boolean(r.targetProfileId),
   );
@@ -92,29 +94,29 @@ export function EnvDetailView({
     .map((r) => {
       const targetName =
         r.targetProfileId === '__subscription_only__'
-          ? '仅前置订阅'
-          : (profiles.find((p) => p.id === r.targetProfileId)?.name ?? '指定出口');
-      return `${r.name} → ${targetName}`;
+          ? t('仅前置订阅')
+          : (profiles.find((p) => p.id === r.targetProfileId)?.name ?? t('指定出口'));
+      return `${t(r.name)} → ${targetName}`;
     });
 
   const heroSubtitle = (() => {
     if (!hasReadyChannel) return undefined;
     if (globalStatus === 'CONNECTING' || globalStatus === 'CHECKING' || globalStatus === 'ERROR' || globalStatus === 'FROZEN') {
-      return dashboard.state?.message;
+      return dashboard.state?.message ? t(dashboard.state.message) : undefined;
     }
     if (!isConnected) {
-      return `${app.name}（${exitDisplayName}）待命，点击下方连接通道`;
+      return t('{0}（{1}）待命，点击下方连接通道', t(app.name), exitDisplayName);
     }
     if (isEnvFrozen) {
-      return `${app.name} 已单独断网冻结保护，其他隔离环境不受影响`;
+      return t('{0} 已单独断网冻结保护，其他隔离环境不受影响', t(app.name));
     }
     if (runtime?.needsReconnect) {
-      return `已选择新出口「${exitDisplayName}」，需重载通道后生效`;
+      return t('已选择新出口「{0}」，需重载通道后生效', exitDisplayName);
     }
     if (trackedCount > 0) {
-      return `${app.name} · ${exitDisplayName} 持续保护中（${trackedCount} 进程）`;
+      return t('{0} · {1} 持续保护中（{2} 进程）', t(app.name), exitDisplayName, trackedCount);
     }
-    return `${app.name} · ${exitDisplayName} 已就绪`;
+    return t('{0} · {1} 已就绪', t(app.name), exitDisplayName);
   })();
 
   const isConnecting = globalStatus === 'CONNECTING' || globalStatus === 'CHECKING';
@@ -124,30 +126,30 @@ export function EnvDetailView({
       {/* Environment Top Bar */}
       <div className="shrink-0 px-5 pt-4 pb-3 border-b border-warm-border/70 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 min-w-0">
-          <h2 className="text-base font-semibold text-warm-ink truncate">{app.name}</h2>
+          <h2 className="text-base font-semibold text-warm-ink truncate">{t(app.name)}</h2>
           <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-warm-panel border border-warm-border text-warm-muted shrink-0">
-            {kindFullLabel(app.kind)}
+            {kindFullLabel(app.kind, t)}
           </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-warm-muted">绑定出口</span>
+            <span className="text-[11px] text-warm-muted">{t('绑定出口')}</span>
             <select
               value={app.profileId || ''}
               disabled={busy || isConnecting}
               onChange={(e) => onChangeExitProfile(app, e.target.value)}
               className="rounded-xl border border-warm-border bg-warm-panel px-2.5 py-1 text-xs font-medium text-warm-ink focus:outline-none focus:ring-2 focus:ring-warm-primary/30 max-w-[210px]"
             >
-              <option value="">跟随默认（{defaultExitLabel}）</option>
-              <option value="__subscription_only__">仅前置订阅代理</option>
+              <option value="">{t('跟随默认（{0}）', defaultExitLabel)}</option>
+              <option value="__subscription_only__">{t('仅前置订阅代理')}</option>
               <option value="__direct_bypass__" disabled={!hasActiveDomainRules}>
-                默认直连（仅分流域名走代理）{!hasActiveDomainRules ? '（需先启用分流规则）' : ''}
+                {hasActiveDomainRules ? t('默认直连（仅分流域名走代理）') : t('默认直连（仅分流域名走代理 · 需先启用分流规则）')}
               </option>
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
-                  {p.regionTag ? ` · ${p.regionTag}` : ''}
+                  {p.regionTag ? ` · ${t(p.regionTag)}` : ''}
                 </option>
               ))}
             </select>
@@ -156,11 +158,11 @@ export function EnvDetailView({
           <button
             type="button"
             onClick={onOpenAppConfig}
-            title={`配置 ${app.name} 路径、参数与独立数据目录`}
+            title={t('配置 {0} 路径、参数与独立数据目录', t(app.name))}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-warm-border bg-white hover:bg-stone-50 text-xs text-warm-ink transition-colors"
           >
             <Settings2 className="w-3.5 h-3.5 text-warm-muted" />
-            <span>环境配置</span>
+            <span>{t('环境配置')}</span>
           </button>
         </div>
       </div>
@@ -173,7 +175,7 @@ export function EnvDetailView({
             <div className="flex items-center gap-2 text-xs text-amber-900 min-w-0">
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               <span className="truncate">
-                该环境的绑定出口或域名分流规则已变更，点击一键平滑重载生效（应用无需重启）
+                {t('该环境的绑定出口或域名分流规则已变更，点击一键平滑重载生效（应用无需重启）')}
               </span>
             </div>
             <button
@@ -183,7 +185,7 @@ export function EnvDetailView({
               className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shrink-0 disabled:opacity-50 transition-colors"
             >
               <RefreshCw className="w-3 h-3" />
-              <span>重载通道以应用新配置</span>
+              <span>{t('重载通道以应用新配置')}</span>
             </button>
           </div>
         )}
@@ -231,10 +233,10 @@ export function EnvDetailView({
               <PlugZap className="w-4 h-4" />
               <span>
                 {isConnecting
-                  ? '正在检查通道...'
+                  ? t('正在检查通道...')
                   : globalStatus === 'FROZEN'
-                    ? '重新连接全部通道'
-                    : '连接并检查专线'}
+                    ? t('重新连接全部通道')
+                    : t('连接并检查专线')}
               </span>
             </button>
           ) : isEnvFrozen ? (
@@ -246,7 +248,7 @@ export function EnvDetailView({
                 className="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold shadow-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 transition-all"
               >
                 <ShieldCheck className="w-4 h-4" />
-                <span>恢复此环境通道</span>
+                <span>{t('恢复此环境通道')}</span>
               </button>
 
               {trackedCount > 0 && (
@@ -257,7 +259,7 @@ export function EnvDetailView({
                   className="w-full py-2 rounded-full bg-stone-100 hover:bg-red-50 hover:text-red-700 border border-warm-border text-warm-ink text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <Square className="w-3.5 h-3.5" />
-                  <span>关闭此环境进程 ({trackedCount})</span>
+                  <span>{t('关闭此环境进程 ({0})', trackedCount)}</span>
                 </button>
               )}
             </div>
@@ -272,8 +274,8 @@ export function EnvDetailView({
                 <Play className="w-4 h-4 fill-current" />
                 <span>
                   {app.enabled === false
-                    ? `${app.name} 已停用（请在环境配置中启用）`
-                    : `打开 ${app.name}`}
+                    ? t('{0} 已停用（请在环境配置中启用）', app.name)
+                    : t('打开 {0}', app.name)}
                 </span>
               </button>
 
@@ -286,7 +288,7 @@ export function EnvDetailView({
                     className="py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <ShieldBan className="w-3.5 h-3.5" />
-                    <span>冻结/断开此环境</span>
+                    <span>{t('冻结/断开此环境')}</span>
                   </button>
 
                   <button
@@ -296,7 +298,7 @@ export function EnvDetailView({
                     className="py-2 rounded-full bg-stone-100 hover:bg-red-50 hover:text-red-700 hover:border-red-200 border border-warm-border text-warm-ink text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Square className="w-3.5 h-3.5" />
-                    <span>关闭此环境进程 ({trackedCount})</span>
+                    <span>{t('关闭此环境进程 ({0})', trackedCount)}</span>
                   </button>
                 </div>
               )}
@@ -304,7 +306,7 @@ export function EnvDetailView({
           )}
 
           <p className="text-[11px] text-center text-warm-muted leading-snug pb-1">
-            单环境冻结仅切断当前环境并保持其余环境正常运转；需退出请关闭所有受控窗口或使用托盘安全退出。
+            {t('单环境冻结仅切断当前环境并保持其余环境正常运转；需退出请关闭所有受控窗口或使用托盘安全退出。')}
           </p>
         </div>
         </div>

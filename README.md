@@ -95,6 +95,18 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 
 运行 `build\bin\Airlock.exe` 并通过 UAC 提权。在「专线与订阅管理」配置出口，然后点击顶栏「连接全部通道」。体检通过后，在左侧选择要启动的隔离环境。
 
+### 4. 生成 Windows x64 安装包
+
+准备好运行依赖和 NSIS 3，然后在项目根目录执行以下命令。[NSIS 下载](https://nsis.sourceforge.io/Download)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
+```
+
+安装包生成在 `build\bin\Airlock-<版本>-windows-x64-setup.exe`。安装向导可选择目录，解包后会创建桌面与开始菜单快捷方式，并在 Windows「已安装的应用」中登记卸载项。卸载时保留用户配置。
+
+使用便携版 NSIS 时可通过 `-MakeNsisPath` 指定 `makensis.exe`。如果已构建同版本的 Airlock，可通过 `-AppExe` 指定该可执行文件来跳过重新编译。
+
 ## 许可证
 
 Airlock 源代码采用 [MIT 许可证](LICENSE)。第三方依赖适用各自的许可证。

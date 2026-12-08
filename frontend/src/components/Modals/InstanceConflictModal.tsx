@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import { AlertTriangle, RefreshCw, ShieldAlert, X } from 'lucide-react';
 import type { process as processModels } from '../../wailsjs/go/models';
 
@@ -20,8 +21,9 @@ export function InstanceConflictModal({
   onGoToIsolatedSetting,
   onClose,
 }: InstanceConflictModalProps) {
+  const { t } = useLanguage();
   if (conflicts.length === 0) return null;
-  const displayApp = appName || '受控应用';
+  const displayApp = appName || t('受控应用');
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-[1px]">
@@ -29,7 +31,7 @@ export function InstanceConflictModal({
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 text-amber-700">
             <AlertTriangle className="w-5 h-5 shrink-0" />
-            <h3 className="text-sm font-semibold text-warm-ink">检测到非隔离 {displayApp} 正在运行</h3>
+            <h3 className="text-sm font-semibold text-warm-ink">{t('检测到非隔离 {0} 正在运行', displayApp)}</h3>
           </div>
           <button
             type="button"
@@ -41,7 +43,7 @@ export function InstanceConflictModal({
         </div>
 
         <p className="text-xs text-warm-muted leading-relaxed">
-          单实例机制会把新窗口直接转交给旧进程，导致静态 ISP 隔离失效。请先关闭以下非隔离进程，或在设置中为「{displayApp}」启用独立数据目录：
+          {t('单实例应用可能会把新窗口交给旧进程。请关闭以下非隔离进程，或为「{0}」启用独立数据目录。', displayApp)}
         </p>
 
         <div className="rounded-xl bg-warm-panel border border-warm-border p-2.5 max-h-28 overflow-y-auto flex flex-col gap-1 text-[11px] font-mono">
@@ -61,7 +63,7 @@ export function InstanceConflictModal({
             className="w-full py-2 rounded-full bg-warm-primary hover:bg-warm-primaryHover text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>我已手动关闭，重新检测并启动</span>
+            <span>{t('我已手动关闭，重新检测并启动')}</span>
           </button>
 
           <button
@@ -71,7 +73,7 @@ export function InstanceConflictModal({
             className="w-full py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium inline-flex items-center justify-center gap-1.5"
           >
             <ShieldAlert className="w-3.5 h-3.5" />
-            <span>一键关闭已有窗口并隔离启动</span>
+            <span>{t('一键关闭已有窗口并隔离启动')}</span>
           </button>
 
           <button
@@ -80,7 +82,7 @@ export function InstanceConflictModal({
             onClick={onGoToIsolatedSetting}
             className="w-full py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-warm-ink text-xs font-medium"
           >
-            去设置启用独立数据目录
+            {t('去设置启用独立数据目录')}
           </button>
         </div>
       </div>

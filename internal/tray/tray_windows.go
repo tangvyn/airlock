@@ -150,6 +150,7 @@ type Tray struct {
 	status         state.Status
 	tip            string
 	activeAppLabel string
+	lang           string
 	hIcons         map[string]windows.Handle
 	stopped        bool
 	readyCh        chan error
@@ -164,6 +165,7 @@ func Start(icons Icons, handlers Handlers) (*Tray, error) {
 		status:         state.StatusIdle,
 		tip:            "Airlock — 未连接",
 		activeAppLabel: "Antigravity",
+		lang:           "zh-CN",
 		hIcons:         make(map[string]windows.Handle),
 		readyCh:        make(chan error, 1),
 		doneCh:         make(chan struct{}),
@@ -174,6 +176,17 @@ func Start(icons Icons, handlers Handlers) (*Tray, error) {
 		return nil, err
 	}
 	return t, nil
+}
+
+// SetLanguage updates the language used for tray context menu items.
+func (t *Tray) SetLanguage(lang string) {
+	normalized := "zh-CN"
+	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(lang)), "en") {
+		normalized = "en"
+	}
+	t.mu.Lock()
+	t.lang = normalized
+	t.mu.Unlock()
 }
 
 // SetActiveAppLabel updates the primary launch action label in the tray context menu.
@@ -344,38 +357,59 @@ func (t *Tray) showContextMenu(hwnd windows.Handle) {
 	t.mu.Lock()
 	curStatus := t.status
 	appLabel := t.activeAppLabel
+	isEN := t.lang == "en"
 	t.mu.Unlock()
 	if strings.TrimSpace(appLabel) == "" {
 		appLabel = "Antigravity"
+	}
+	if isEN {
+		appLabel = translateTrayAppLabel(appLabel)
 	}
 
 	canLaunch := curStatus == state.StatusReady || curStatus == state.StatusRunning
 	canDisconnect := curStatus == state.StatusReady || curStatus == state.StatusRunning || curStatus == state.StatusChecking || curStatus == state.StatusConnecting
 
-	appendMenuItem(hMenuRaw, mfString, cmdShowWindow, "显示 Airlock 主面板")
+	showLabel := "显示 Airlock 主面板"
+	openAppLabel := fmt.Sprintf("打开 %s", appLabel)
+	openBrowserLabel := "打开隔离登录浏览器"
+	connectLabel := "连接并检查专线"
+	if curStatus == state.StatusFrozen {
+		connectLabel = "重新连接通道"
+	}
+	disconnectLabel := "断开通道（保留保护）"
+	quitLabel := "安全退出 Airlock"
+	if isEN {
+		showLabel = "Show Airlock"
+		openAppLabel = fmt.Sprintf("Open %s", appLabel)
+		openBrowserLabel = "Open isolated browser"
+		connectLabel = "Connect and check"
+		if curStatus == state.StatusFrozen {
+			connectLabel = "Reconnect channels"
+		}
+		disconnectLabel = "Disconnect channels (keep protection)"
+		quitLabel = "Safe exit Airlock"
+	}
+
+	appendMenuItem(hMenuRaw, mfString, cmdShowWindow, showLabel)
 	appendMenuItem(hMenuRaw, mfSeparator, 0, "")
 
 	agFlags := uint32(mfString)
 	if !canLaunch {
 		agFlags |= mfGrayed
 	}
-	appendMenuItem(hMenuRaw, agFlags, cmdOpenAG, fmt.Sprintf("打开 %s", appLabel))
-	appendMenuItem(hMenuRaw, agFlags, cmdOpenBrowser, "打开隔离登录浏览器")
+	appendMenuItem(hMenuRaw, agFlags, cmdOpenAG, openAppLabel)
+	appendMenuItem(hMenuRaw, agFlags, cmdOpenBrowser, openBrowserLabel)
 	appendMenuItem(hMenuRaw, mfSeparator, 0, "")
 
-	connectLabel := "连接并检查专线"
-	if curStatus == state.StatusFrozen {
-		connectLabel = "重新连接通道"
-	}
 	appendMenuItem(hMenuRaw, mfString, cmdConnect, connectLabel)
 
 	discFlags := uint32(mfString)
 	if !canDisconnect {
 		discFlags |= mfGrayed
 	}
-	appendMenuItem(hMenuRaw, discFlags, cmdDisconnect, "断开通道（保留保护）")
+	appendMenuItem(hMenuRaw, discFlags, cmdDisconnect, disconnectLabel)
 	appendMenuItem(hMenuRaw, mfSeparator, 0, "")
-	appendMenuItem(hMenuRaw, mfString, cmdQuit, "安全退出 Airlock")
+	appendMenuItem(hMenuRaw, mfString, cmdQuit, quitLabel)
 
 	var pt point
 	procGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
@@ -496,4 +530,17 @@ func copyUTF16Fixed(dst *[128]uint16, s string) {
 	}
 	copy(dst[:], encoded)
 	dst[len(encoded)] = 0
+}
+
+func translateTrayAppLabel(label string) string {
+	switch label {
+	case "受控应用":
+		return "Managed app"
+	case "Codex 桌面端":
+		return "Codex Desktop"
+	case "通用隔离终端":
+		return "Isolated terminal"
+	default:
+		return label
+	}
 }

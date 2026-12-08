@@ -1,3 +1,4 @@
+import { useLanguage } from './i18n/Language';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CloseAntigravityAndExitProtection,
@@ -37,13 +38,15 @@ import { SystemSettingsView } from './components/Workbench/SystemSettingsView';
 import { DiagnosticsView } from './components/Workbench/DiagnosticsView';
 import { InstanceConflictModal } from './components/Modals/InstanceConflictModal';
 import { QuitConfirmModal } from './components/Modals/QuitConfirmModal';
-import type {
-  QuitConfirmPayload,
-  RuntimeTelemetryPayload,
-  WorkbenchView,
+import {
+  boundExitLabel,
+  type QuitConfirmPayload,
+  type RuntimeTelemetryPayload,
+  type WorkbenchView,
 } from './types/workbench';
 
 export function App() {
+  const { t } = useLanguage();
   const [dashboard, setDashboard] = useState<main.DashboardState | null>(null);
   const [masked, setMasked] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -96,7 +99,9 @@ export function App() {
 
   useEffect(() => {
     void refreshAll();
+  }, [refreshAll]);
 
+  useEffect(() => {
     const unsubs = [
       EventsOn('airlock:state', (snap: state.Snapshot) => {
         setDashboard((prev) =>
@@ -149,7 +154,7 @@ export function App() {
         }
       }),
       EventsOn('airlock:network-changed', () => {
-        notify('检测到本机物理网卡发生切换，建议按需重新检查通道');
+        notify(t('检测到本机物理网卡发生切换，建议按需重新检查通道'));
       }),
       EventsOn('airlock:quit-error', (message: string) => {
         notify(message, true);
@@ -162,7 +167,7 @@ export function App() {
         if (typeof unsub === 'function') unsub();
       }
     };
-  }, [notify, refreshAll]);
+  }, [notify, refreshAll, t]);
 
   const targetApps = dashboard?.config?.targetApps ?? [];
   const runtimes = dashboard?.appRuntimes ?? {};
@@ -196,7 +201,7 @@ export function App() {
     try {
       const ds = await DisconnectAllChannels();
       setDashboard(ds);
-      notify('已断开全部隔离通道');
+      notify(t('已断开全部隔离通道'));
     } catch (err) {
       notify(String(err), true);
     } finally {
@@ -209,7 +214,7 @@ export function App() {
     try {
       const ds = await ReloadChannels();
       setDashboard(ds);
-      notify('已重载通道并挂载最新出口线路');
+      notify(t('已重载通道并挂载最新出口线路'));
     } catch (err) {
       await refreshAll();
       notify(String(err), true);
@@ -227,14 +232,16 @@ export function App() {
       if (!res.launched && res.conflicts && res.conflicts.length > 0) {
         setConflictCtx({
           appId: res.appId || fallbackId,
-          appName: res.appName || matchedApp?.name || '受控应用',
+          appName: t(res.appName || matchedApp?.name || '受控应用'),
           conflicts: res.conflicts,
         });
         return;
       }
       setConflictCtx(null);
       await refreshAll();
-      notify(res.message || `已安全启动 ${res.appName || matchedApp?.name || '受控应用'}`);
+      notify(res.launched
+        ? t('已安全启动 {0}', t(res.appName || matchedApp?.name || '受控应用'))
+        : res.message);
     } catch (err) {
       notify(String(err), true);
     } finally {
@@ -250,14 +257,14 @@ export function App() {
       if (!res.launched && res.conflicts && res.conflicts.length > 0) {
         setConflictCtx({
           appId: res.appId || targetAppId,
-          appName: res.appName || conflictCtx?.appName || '受控应用',
+          appName: t(res.appName || conflictCtx?.appName || '受控应用'),
           conflicts: res.conflicts,
         });
         return;
       }
       setConflictCtx(null);
       await refreshAll();
-      notify(res.message || '已关闭旧进程并启动隔离环境');
+      notify(res.launched ? t('已关闭旧进程并启动隔离环境') : res.message);
     } catch (err) {
       notify(String(err), true);
     } finally {
@@ -270,7 +277,7 @@ export function App() {
     try {
       const ds = await FreezeAppChannel(appId);
       setDashboard(ds);
-      notify(`已独立冻结「${appName}」，其他环境不受影响`);
+      notify(t('已独立冻结「{0}」，其他环境不受影响', t(appName)));
     } catch (err) {
       notify(String(err), true);
     } finally {
@@ -283,7 +290,7 @@ export function App() {
     try {
       const ds = await ResumeAppChannel(appId);
       setDashboard(ds);
-      notify(`已恢复「${appName}」隔离通道`);
+      notify(t('已恢复「{0}」隔离通道', t(appName)));
     } catch (err) {
       notify(String(err), true);
     } finally {
@@ -296,7 +303,7 @@ export function App() {
     try {
       const ds = await CloseAppProcesses(appId);
       setDashboard(ds);
-      notify(`已关闭「${appName}」全部受控进程`);
+      notify(t('已关闭「{0}」全部受控进程', t(appName)));
     } catch (err) {
       notify(String(err), true);
     } finally {
@@ -309,7 +316,7 @@ export function App() {
     try {
       const ds = await ProbeAppExit(appId);
       setDashboard(ds);
-      notify('已完成当前环境出口实测校验');
+      notify(t('已完成当前环境出口实测校验'));
     } catch (err) {
       notify(String(err), true);
     } finally {
@@ -325,7 +332,7 @@ export function App() {
       });
       await SaveTargetApp(payload);
       await refreshAll();
-      notify(`已更新「${app.name}」绑定出口`);
+      notify(t('已更新「{0}」绑定出口', t(app.name)));
     } catch (err) {
       notify(String(err), true);
     }
@@ -338,8 +345,8 @@ export function App() {
       await refreshAll();
       notify(
         activeEnvApp
-          ? `已启动隔离登录浏览器（跟随「${activeEnvApp.name}」出口）`
-          : '已启动隔离登录浏览器',
+          ? t('已启动隔离登录浏览器（跟随「{0}」出口）', t(activeEnvApp.name))
+          : t('已启动隔离登录浏览器'),
       );
     } catch (err) {
       notify(String(err), true);
@@ -350,7 +357,7 @@ export function App() {
     try {
       await LockMeasuredExitIP(profileId);
       await refreshAll();
-      notify('已锁定当前实测出口 IP 为预期静态 ISP');
+      notify(t('已锁定当前实测出口 IP 为预期静态 ISP'));
     } catch (err) {
       notify(String(err), true);
     }
@@ -390,7 +397,7 @@ export function App() {
               : 'bg-stone-900/95 text-white border-stone-800'
           }`}
         >
-          {toast.text}
+          {t(toast.text)}
         </div>
       )}
 
@@ -401,8 +408,8 @@ export function App() {
         busy={busy}
         masked={masked}
         browserName={dashboard?.browserDetectedName}
-        selectedAppName={activeEnvApp?.name}
-        selectedExitName={selectedRuntime?.boundProfileName}
+        selectedAppName={activeEnvApp ? t(activeEnvApp.name) : undefined}
+        selectedExitName={boundExitLabel(selectedRuntime?.boundProfileName, activeEnvApp?.profileId, t)}
         onToggleMask={() => setMasked((m) => !m)}
         onOpenBrowser={() => void handleOpenBrowser()}
         onConnectAll={() => void handleConnectAll()}
@@ -436,7 +443,7 @@ export function App() {
         <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
           {!dashboard ? (
             <div className="flex-1 flex items-center justify-center text-xs text-warm-muted">
-              正在初始化 Airlock 工作台...
+              {t('正在初始化 Airlock 工作台...')}
             </div>
           ) : selectedView.kind === 'network' ? (
             <NetworkView
@@ -494,7 +501,7 @@ export function App() {
             />
           ) : (
             <div className="flex-1 flex items-center justify-center text-xs text-warm-muted">
-              点击左侧「+ 新建」添加第一个隔离环境
+              {t('点击左侧「+ 新建」添加第一个隔离环境')}
             </div>
           )}
         </main>

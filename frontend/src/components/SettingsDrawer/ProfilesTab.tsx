@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import { useState } from 'react';
 import { Check, Loader2, Lock, Plus, Trash2 } from 'lucide-react';
 import {
@@ -50,6 +51,7 @@ export function ProfilesTab({
   onDashboardUpdated,
   onNotify,
 }: ProfilesTabProps) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState<config.ProfileInput | null>(() =>
     cfg.profiles.length === 0 ? emptyDraft() : null,
   );
@@ -96,7 +98,7 @@ export function ProfilesTab({
     try {
       const next = await SaveProfile(editing);
       onConfigUpdated(next);
-      onNotify('静态 ISP 档案已保存');
+      onNotify(t('静态 ISP 档案已保存'));
       setEditing(null);
       return next;
     } catch (err) {
@@ -116,7 +118,7 @@ export function ProfilesTab({
       const existingIds = new Set(cfg.profiles.map((profile) => profile.id));
       const targetId = editing.id || savedView.profiles.find((profile) => !existingIds.has(profile.id))?.id;
       if (!targetId) {
-        throw new Error('未能定位刚保存的档案 ID');
+        throw new Error(t('未能定位刚保存的档案 ID'));
       }
       const dash = await ProbeAndLockProfileIP(targetId);
       onDashboardUpdated(dash);
@@ -124,7 +126,7 @@ export function ProfilesTab({
       if (updated) {
         startEdit(updated);
       }
-      onNotify(`已实测并锁定预期出口 IP：${dash.gate?.ip?.measuredIp || updated?.expectedIp || ''}`);
+      onNotify(t('已实测并锁定预期出口 IP：{0}', dash.gate?.ip?.measuredIp || updated?.expectedIp || ''));
     } catch (err) {
       onNotify(String(err), true);
     } finally {
@@ -137,7 +139,7 @@ export function ProfilesTab({
       const next = await DeleteProfile(id);
       onConfigUpdated(next);
       if (editing?.id === id) setEditing(null);
-      onNotify('已删除档案');
+      onNotify(t('已删除档案'));
     } catch (err) {
       onNotify(String(err), true);
     }
@@ -145,7 +147,7 @@ export function ProfilesTab({
 
   const handleSelectActive = async (id: string) => {
     if (!canSwitch) {
-      onNotify('请先断开当前通道再切换活跃档案', true);
+      onNotify(t('请先断开当前通道再切换活跃档案'), true);
       return;
     }
     try {
@@ -160,7 +162,7 @@ export function ProfilesTab({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-warm-muted">
-          已保存档案（{cfg.profiles.length} 条）
+          {t('已保存档案（{0} 条）', cfg.profiles.length)}
         </span>
         <button
           type="button"
@@ -171,15 +173,15 @@ export function ProfilesTab({
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-warm-border text-xs font-medium hover:bg-stone-50"
         >
           <Plus className="w-3.5 h-3.5" />
-          新增档案
+          {t('新增档案')}
         </button>
       </div>
 
       {cfg.profiles.length === 0 && (
         <div className="rounded-xl bg-warm-panel border border-warm-border px-3 py-2 text-[11px] text-warm-muted leading-relaxed">
-          如果没有静态 ISP 节点，也可不新建档案，直接前往「前置订阅」选择
-          <strong className="text-warm-ink">「仅前置订阅直出（免 ISP）」</strong>
-          使用常规订阅隔离。
+          {t('如果没有静态 ISP 节点，也可不新建档案，直接前往「前置订阅」选择')}{' '}
+          <strong className="text-warm-ink">{t('「仅前置订阅直出（免 ISP）」')}</strong>{' '}
+          {t('使用常规订阅隔离。')}
         </div>
       )}
 
@@ -204,7 +206,7 @@ export function ProfilesTab({
                     <span className="text-xs font-semibold text-warm-ink truncate">{p.name}</span>
                     {p.regionTag && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-warm-muted">
-                        {p.regionTag}
+                        {t(p.regionTag)}
                       </span>
                     )}
                     <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-stone-100 text-warm-muted">
@@ -212,7 +214,7 @@ export function ProfilesTab({
                     </span>
                   </div>
                   <div className="text-[11px] text-warm-muted mt-1 font-mono truncate">
-                    {p.server}:{p.port} · 预期 IP：{p.expectedIp || '未锁定'}
+                    {p.server}:{p.port} {t('· 预期 IP：{0}', p.expectedIp || t('未锁定'))}
                   </div>
                 </button>
 
@@ -222,7 +224,7 @@ export function ProfilesTab({
                     onClick={() => startEdit(p)}
                     className="px-2 py-1 rounded-lg text-[11px] text-warm-ink hover:bg-stone-100"
                   >
-                    编辑
+                    {t('编辑')}
                   </button>
                   <button
                     type="button"
@@ -242,7 +244,7 @@ export function ProfilesTab({
         <div className="rounded-2xl bg-white border border-warm-border p-3.5 flex flex-col gap-2.5 text-xs">
           <div className="flex items-center justify-between pb-1 border-b border-warm-border">
             <span className="font-semibold text-warm-ink">
-              {editing.id ? '编辑静态 ISP 档案' : '新建静态 ISP 档案'}
+              {editing.id ? t('编辑静态 ISP 档案') : t('新建静态 ISP 档案')}
             </span>
             {cfg.profiles.length > 0 && (
               <button
@@ -250,32 +252,32 @@ export function ProfilesTab({
                 onClick={() => setEditing(null)}
                 className="text-[11px] text-warm-muted hover:text-warm-ink"
               >
-                收起
+                {t('收起')}
               </button>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <Field label="档案名称">
+            <Field label={t('档案名称')}>
               <input
                 value={editing.name}
                 onChange={(e) => setEditing({ ...editing, name: e.target.value })}
-                placeholder="例如：台北专线"
+                placeholder={t('例如：台北专线')}
                 className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs"
               />
             </Field>
-            <Field label="地区标签">
+            <Field label={t('地区标签')}>
               <input
                 value={editing.regionTag}
                 onChange={(e) => setEditing({ ...editing, regionTag: e.target.value })}
-                placeholder="例如：台湾"
+                placeholder={t('例如：台湾')}
                 className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs"
               />
             </Field>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <Field label="协议类型">
+            <Field label={t('协议类型')}>
               <select
                 value={editing.protocol}
                 onChange={(e) => setEditing({ ...editing, protocol: e.target.value })}
@@ -290,18 +292,18 @@ export function ProfilesTab({
                 <option value="trojan">Trojan</option>
               </select>
             </Field>
-            <Field label="服务器地址" className="col-span-2">
+            <Field label={t('服务器地址')} className="col-span-2">
               <input
                 value={editing.server}
                 onChange={(e) => setEditing({ ...editing, server: e.target.value })}
-                placeholder="IP 或域名"
+                placeholder={t('IP 或域名')}
                 className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs font-mono"
               />
             </Field>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <Field label="端口">
+            <Field label={t('端口')}>
               <input
                 type="number"
                 value={editing.port}
@@ -312,19 +314,19 @@ export function ProfilesTab({
 
             {(editing.protocol === 'socks5' || editing.protocol === 'http' || editing.protocol === 'https') && (
               <>
-                <Field label="用户名（可选）">
+                <Field label={t('用户名（可选）')}>
                   <input
                     value={editing.username}
                     onChange={(e) => setEditing({ ...editing, username: e.target.value })}
                     className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs"
                   />
                 </Field>
-                <Field label="密码（DPAPI加密）">
+                <Field label={t('密码（DPAPI加密）')}>
                   <input
                     type="password"
                     value={editing.password}
                     onChange={(e) => setEditing({ ...editing, password: e.target.value })}
-                    placeholder={hasExistingSecret ? '已加密保存，留空不改' : '输入密码'}
+                    placeholder={hasExistingSecret ? t('已加密保存，留空不改') : t('输入密码')}
                     className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs"
                   />
                 </Field>
@@ -333,7 +335,7 @@ export function ProfilesTab({
 
             {editing.protocol === 'ss' && (
               <>
-                <Field label="加密方式">
+                <Field label={t('加密方式')}>
                   <input
                     value={editing.cipher}
                     onChange={(e) => setEditing({ ...editing, cipher: e.target.value })}
@@ -341,12 +343,12 @@ export function ProfilesTab({
                     className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs font-mono"
                   />
                 </Field>
-                <Field label="密码">
+                <Field label={t('密码')}>
                   <input
                     type="password"
                     value={editing.password}
                     onChange={(e) => setEditing({ ...editing, password: e.target.value })}
-                    placeholder={hasExistingSecret ? '留空保持原密码' : '输入密码'}
+                    placeholder={hasExistingSecret ? t('留空保持原密码') : t('输入密码')}
                     className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs"
                   />
                 </Field>
@@ -354,24 +356,24 @@ export function ProfilesTab({
             )}
 
             {editing.protocol === 'trojan' && (
-              <Field label="Trojan 密码" className="col-span-2">
+              <Field label={t('Trojan 密码')} className="col-span-2">
                 <input
                   type="password"
                   value={editing.password}
                   onChange={(e) => setEditing({ ...editing, password: e.target.value })}
-                  placeholder={hasExistingSecret ? '已加密保存，留空不改' : '输入密码'}
+                  placeholder={hasExistingSecret ? t('已加密保存，留空不改') : t('输入密码')}
                   className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs"
                 />
               </Field>
             )}
 
             {(editing.protocol === 'vless' || editing.protocol === 'vmess') && (
-              <Field label="UUID（DPAPI加密）" className="col-span-2">
+              <Field label={t('UUID（DPAPI加密）')} className="col-span-2">
                 <input
                   type="password"
                   value={editing.uuid}
                   onChange={(e) => setEditing({ ...editing, uuid: e.target.value })}
-                  placeholder={hasExistingSecret ? '已加密保存，留空不改' : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'}
+                  placeholder={hasExistingSecret ? t('已加密保存，留空不改') : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'}
                   className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs font-mono"
                 />
               </Field>
@@ -379,11 +381,11 @@ export function ProfilesTab({
           </div>
 
           <div className="grid grid-cols-2 gap-2 items-end">
-            <Field label="预期固定出口 IP（可留空后一键实测锁定）">
+            <Field label={t('预期固定出口 IP（可留空后一键实测锁定）')}>
               <input
                 value={editing.expectedIp}
                 onChange={(e) => setEditing({ ...editing, expectedIp: e.target.value })}
-                placeholder="留空则先探后锁"
+                placeholder={t('留空则先探后锁')}
                 className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs font-mono"
               />
             </Field>
@@ -394,7 +396,7 @@ export function ProfilesTab({
               className="h-[30px] inline-flex items-center justify-center gap-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium px-2.5 transition-colors disabled:opacity-60"
             >
               {probing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
-              <span>{probing ? '实测中...' : '实测并一键锁定'}</span>
+              <span>{probing ? t('实测中...') : t('实测并一键锁定')}</span>
             </button>
           </div>
 
@@ -405,7 +407,7 @@ export function ProfilesTab({
                 checked={editing.strictIpMatch}
                 onChange={(e) => setEditing({ ...editing, strictIpMatch: e.target.checked })}
               />
-              <span>严格精确匹配出口 IP</span>
+              <span>{t('严格精确匹配出口 IP')}</span>
             </label>
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
@@ -413,7 +415,7 @@ export function ProfilesTab({
                 checked={editing.udp}
                 onChange={(e) => setEditing({ ...editing, udp: e.target.checked })}
               />
-              <span>静态 ISP 支持 UDP（关闭则阻断 QUIC）</span>
+              <span>{t('静态 ISP 支持 UDP（关闭则阻断 QUIC）')}</span>
             </label>
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
@@ -421,7 +423,7 @@ export function ProfilesTab({
                 checked={editing.tls}
                 onChange={(e) => setEditing({ ...editing, tls: e.target.checked })}
               />
-              <span>启用 TLS</span>
+              <span>{t('启用 TLS')}</span>
             </label>
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
@@ -429,13 +431,13 @@ export function ProfilesTab({
                 checked={editing.isDefault}
                 onChange={(e) => setEditing({ ...editing, isDefault: e.target.checked })}
               />
-              <span>设为默认档案</span>
+              <span>{t('设为默认档案')}</span>
             </label>
           </div>
 
           {editing.tls && (
             <div className="grid grid-cols-2 gap-2">
-              <Field label="TLS SNI（可选）">
+              <Field label={t('TLS SNI（可选）')}>
                 <input
                   value={editing.sni}
                   onChange={(e) => setEditing({ ...editing, sni: e.target.value })}
@@ -448,7 +450,7 @@ export function ProfilesTab({
                   checked={editing.skipCertVerify}
                   onChange={(e) => setEditing({ ...editing, skipCertVerify: e.target.checked })}
                 />
-                <span>跳过证书校验</span>
+                <span>{t('跳过证书校验')}</span>
               </label>
             </div>
           )}
@@ -460,7 +462,7 @@ export function ProfilesTab({
               onClick={handleSave}
               className="px-4 py-1.5 rounded-full bg-warm-primary hover:bg-warm-primaryHover text-white font-medium transition-colors disabled:opacity-60"
             >
-              {saving ? '保存中...' : '保存档案'}
+              {saving ? t('保存中...') : t('保存档案')}
             </button>
           </div>
         </div>

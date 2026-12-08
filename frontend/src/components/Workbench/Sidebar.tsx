@@ -1,6 +1,7 @@
+import { useLanguage } from '../../i18n/Language';
 import { Activity, Network, Pause, Play, Plus, SlidersHorizontal } from 'lucide-react';
 import type { config, main } from '../../wailsjs/go/models';
-import { kindShortLabel, type WorkbenchView } from '../../types/workbench';
+import { boundExitLabel, kindShortLabel, type WorkbenchView } from '../../types/workbench';
 
 interface SidebarProps {
   apps: config.TargetApp[];
@@ -29,6 +30,7 @@ export function Sidebar({
   onQuickFreezeApp,
   onQuickResumeApp,
 }: SidebarProps) {
+  const { t } = useLanguage();
   const isConnected = globalStatus === 'READY' || globalStatus === 'RUNNING';
 
   return (
@@ -37,7 +39,7 @@ export function Sidebar({
       <div className="flex-1 min-h-0 flex flex-col px-2.5 pt-3 pb-2">
         <div className="flex items-center justify-between px-1.5 pb-2">
           <span className="text-[11px] font-semibold text-warm-muted uppercase tracking-wider">
-            隔离环境 ({apps.length})
+            {t('隔离环境 ({0})', apps.length)}
           </span>
           <button
             type="button"
@@ -45,7 +47,7 @@ export function Sidebar({
             className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-white border border-warm-border hover:border-stone-300 text-[11px] font-medium text-warm-ink shadow-2xs transition-colors"
           >
             <Plus className="w-3 h-3 text-warm-primary" />
-            <span>新建</span>
+            <span>{t('新建')}</span>
           </button>
         </div>
 
@@ -58,7 +60,7 @@ export function Sidebar({
             const isSelected = selectedView.kind === 'env' && selectedView.appId === app.id;
             const dotClass = resolveEnvDotClass(globalStatus, tracked, isAnyFrozen, Boolean(rt?.needsReconnect));
 
-            const exitLabel = rt?.boundProfileName || '默认出口';
+            const exitLabel = boundExitLabel(rt?.boundProfileName, app.profileId, t) || t('默认出口');
             const subRuleCount = rt?.activeDomainRuleCount ?? 0;
 
             // 3-state right quick button:
@@ -80,21 +82,21 @@ export function Sidebar({
 
             const actionTitle = (() => {
               if (!isConnected) {
-                return globalStatus === 'FROZEN' ? '全局已冻结，请先全局重连' : '请先连接全局通道';
+                return globalStatus === 'FROZEN' ? t('全局已冻结，请先全局重连') : t('请先连接全局通道');
               }
               if (app.enabled === false) {
-                return '该环境已停用';
+                return t('该环境已停用');
               }
               if (actionKind === 'pause') {
-                return '暂停/冻结此环境通道';
+                return t('暂停/冻结此环境通道');
               }
               if (actionKind === 'resume') {
-                return '恢复此环境通道';
+                return t('恢复此环境通道');
               }
               if (rt?.needsReconnect) {
-                return '配置已更改，请先重载通道';
+                return t('配置已更改，请先重载通道');
               }
-              return `启动 ${app.name}`;
+              return t('启动 {0}', app.name);
             })();
 
             const actionClass = (() => {
@@ -140,10 +142,10 @@ export function Sidebar({
                         isSelected ? 'text-warm-ink' : 'text-warm-ink/90'
                       }`}
                     >
-                      {app.name}
+                      {t(app.name)}
                     </span>
                     <span className="text-[9.5px] px-1.5 py-0.2 rounded bg-stone-200/70 text-warm-muted shrink-0">
-                      {kindShortLabel(app.kind)}
+                      {kindShortLabel(app.kind, t)}
                     </span>
                   </div>
 
@@ -151,20 +153,20 @@ export function Sidebar({
                     <span className="truncate">{exitLabel}</span>
                     {subRuleCount > 0 && (
                       <span className="text-[9.5px] px-1 rounded bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
-                        +{subRuleCount}分流
+                        {t('+{0} 条分流', subRuleCount)}
                       </span>
                     )}
                     <span>·</span>
                     {isAnyFrozen ? (
                       <span className="text-amber-700 font-medium shrink-0">
-                        已冻结 ({tracked})
+                        {t('已冻结 ({0})', tracked)}
                       </span>
                     ) : tracked > 0 ? (
                       <span className="text-emerald-700 font-medium shrink-0">
-                        {tracked} 进程
+                        {t('{0} 进程', tracked)}
                       </span>
                     ) : (
-                      <span className="shrink-0">待机</span>
+                      <span className="shrink-0">{t('待机')}</span>
                     )}
                   </div>
                 </div>
@@ -193,19 +195,19 @@ export function Sidebar({
         <NavButton
           active={selectedView.kind === 'network'}
           icon={<Network className="w-3.5 h-3.5" />}
-          label="专线与订阅管理"
+          label={t('专线与订阅管理')}
           onClick={() => onSelectView({ kind: 'network' })}
         />
         <NavButton
           active={selectedView.kind === 'system'}
           icon={<SlidersHorizontal className="w-3.5 h-3.5" />}
-          label="系统与防泄漏设置"
+          label={t('系统与防泄漏设置')}
           onClick={() => onSelectView({ kind: 'system' })}
         />
         <NavButton
           active={selectedView.kind === 'diagnostics'}
           icon={<Activity className="w-3.5 h-3.5" />}
-          label="诊断与实时日志"
+          label={t('诊断与实时日志')}
           badge={blockedPackets > 0 ? String(blockedPackets) : undefined}
           onClick={() => onSelectView({ kind: 'diagnostics' })}
         />

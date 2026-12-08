@@ -1,3 +1,4 @@
+import type { Translate } from '../i18n/Language';
 import type { probe } from '../wailsjs/go/models';
 
 export function maskIP(ip: string | undefined, masked: boolean): string {
@@ -14,15 +15,15 @@ export function maskIP(ip: string | undefined, masked: boolean): string {
   return `${clean.slice(0, 4)}:••••:${clean.slice(-4)}`;
 }
 
-export function formatDNSExits(exits: probe.DNSExit[] | undefined, masked: boolean): string {
-  if (!exits || exits.length === 0) return '待检测';
+export function formatDNSExits(exits: probe.DNSExit[] | undefined, masked: boolean, t: Translate): string {
+  if (!exits || exits.length === 0) return t('待检测');
   const first = exits[0];
   const ipText = maskIP(first.ip, masked);
-  const geo = first.geo ? ` (${first.geo})` : '';
+  const geo = first.geo ? ` (${t(first.geo)})` : '';
   if (exits.length === 1) {
     return `${ipText}${geo}`;
   }
-  return `${ipText}${geo} 等 ${exits.length} 个`;
+  return t('{0} 等 {1} 个', `${ipText}${geo}`, exits.length);
 }
 
 export function formatTimeHMS(value: unknown): string {

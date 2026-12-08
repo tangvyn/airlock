@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import { useState } from 'react';
 import { Server, Waypoints } from 'lucide-react';
 import type { config, main } from '../../wailsjs/go/models';
@@ -17,6 +18,7 @@ export function NetworkView({
   onDashboardUpdated,
   onNotify,
 }: NetworkViewProps) {
+  const { t } = useLanguage();
   const [section, setSection] = useState<'profiles' | 'subscription'>('profiles');
   const profiles = dashboard.config?.profiles ?? [];
   const sub = dashboard.config?.subscription;
@@ -25,9 +27,9 @@ export function NetworkView({
     <div className="flex-1 min-h-0 flex flex-col bg-warm-bg">
       <div className="shrink-0 px-5 pt-4 pb-3 bg-warm-card border-b border-warm-border flex flex-wrap items-center justify-between gap-2.5">
         <div>
-          <h2 className="text-base font-semibold text-warm-ink">专线与订阅管理</h2>
+          <h2 className="text-base font-semibold text-warm-ink">{t('专线与订阅管理')}</h2>
           <p className="text-[11px] text-warm-muted mt-0.5">
-            {profiles.length} 条静态 ISP 档案 · {sub?.cachedNodes?.length ?? 0} 个前置节点 · 支持多环境并发分流不同出口
+            {t('{0} 条静态 ISP 档案 · {1} 个前置节点', profiles.length, sub?.cachedNodes?.length ?? 0)}
           </p>
         </div>
 
@@ -42,7 +44,7 @@ export function NetworkView({
             }`}
           >
             <Server className="w-3.5 h-3.5" />
-            <span>静态 ISP 专线档案</span>
+            <span>{t('静态 ISP 专线档案')}</span>
           </button>
           <button
             type="button"
@@ -54,7 +56,7 @@ export function NetworkView({
             }`}
           >
             <Waypoints className="w-3.5 h-3.5" />
-            <span>前置订阅与节点</span>
+            <span>{t('前置订阅与节点')}</span>
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import { useState } from 'react';
 import { Gauge, Loader2, RefreshCw, ShieldAlert } from 'lucide-react';
 import {
@@ -23,6 +24,7 @@ export function SubscriptionTab({
   onConfigUpdated,
   onNotify,
 }: SubscriptionTabProps) {
+  const { t } = useLanguage();
   const sub = cfg.subscription;
   const [upstreamMode, setUpstreamMode] = useState(sub.upstreamMode || 'subscription');
   const [subUrl, setSubUrl] = useState('');
@@ -62,7 +64,7 @@ export function SubscriptionTab({
       onConfigUpdated(next);
       setSubUrl('');
       setManualUri('');
-      onNotify('前置代理订阅配置已保存');
+      onNotify(t('前置代理订阅配置已保存'));
     } catch (err) {
       onNotify(String(err), true);
     } finally {
@@ -79,7 +81,7 @@ export function SubscriptionTab({
       setSubUrl('');
       const res = await RefreshSubscription();
       onConfigUpdated(res.config);
-      onNotify(res.message);
+      onNotify(t('已更新 {0} 个前置节点', res.nodeCount));
     } catch (err) {
       const msg = String(err);
       if ((overrideFetchMode || fetchMode) === 'physical_direct') {
@@ -101,7 +103,7 @@ export function SubscriptionTab({
     try {
       const map = await TestFrontlineDelays();
       setDelays(map);
-      onNotify('节点测速完成');
+      onNotify(t('节点测速完成'));
     } catch (err) {
       onNotify(String(err), true);
     } finally {
@@ -115,7 +117,7 @@ export function SubscriptionTab({
       setDispatchMode('manual');
       setManualNodeName(nodeName);
       onConfigUpdated(next);
-      onNotify(`已锁定前置节点：${nodeName}`);
+      onNotify(t('已锁定前置节点：{0}', nodeName));
     } catch (err) {
       onNotify(String(err), true);
     }
@@ -124,13 +126,13 @@ export function SubscriptionTab({
   return (
     <div className="flex flex-col gap-3 text-xs">
       <div className="rounded-2xl bg-white border border-warm-border p-3.5 flex flex-col gap-2.5">
-        <span className="font-semibold text-warm-ink">前置代理与出口接入方式</span>
+        <span className="font-semibold text-warm-ink">{t('前置代理与出口接入方式')}</span>
         <div className="grid grid-cols-2 gap-1.5">
           {[
-            { id: 'subscription', label: '前置订阅 → 静态 ISP' },
-            { id: 'subscription_only', label: '仅前置订阅直出（免 ISP）' },
-            { id: 'manual_node', label: '手动单节点 → 静态 ISP' },
-            { id: 'direct_isp', label: '直连静态 ISP（无前置）' },
+            { id: 'subscription', label: t('前置订阅 → 静态 ISP') },
+            { id: 'subscription_only', label: t('仅前置订阅直出（免 ISP）') },
+            { id: 'manual_node', label: t('手动单节点 → 静态 ISP') },
+            { id: 'direct_isp', label: t('直连静态 ISP（无前置）') },
           ].map((m) => (
             <button
               key={m.id}
@@ -149,26 +151,26 @@ export function SubscriptionTab({
 
         {upstreamMode === 'subscription_only' && (
           <p className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
-            无需购买或配置静态 ISP 档案：将直接通过下方订阅节点隔离出网，同样享有物理网卡直连、DNS 防泄漏与断网冻结保护。
+            {t('无需购买或配置静态 ISP 档案：将直接通过下方订阅节点隔离出网，同样享有物理网卡直连、DNS 防泄漏与断网冻结保护。')}
           </p>
         )}
 
         {upstreamMode === 'direct_isp' && (
           <p className="text-[11px] text-warm-muted bg-warm-panel rounded-lg p-2.5">
-            直连模式将不经过前置跳板节点，直接经物理网卡连接您的静态 ISP 服务器。
+            {t('直连模式将不经过前置跳板节点，直接经物理网卡连接您的静态 ISP 服务器。')}
           </p>
         )}
 
         {upstreamMode === 'manual_node' && (
           <label className="flex flex-col gap-1">
             <span className="text-[11px] text-warm-muted">
-              单节点分享链接（支持 ss / vmess / vless / trojan / hy2 / socks5 / http）
+              {t('单节点分享链接（支持 ss / vmess / vless / trojan / hy2 / socks5 / http）')}
             </span>
             <input
               type="password"
               value={manualUri}
               onChange={(e) => setManualUri(e.target.value)}
-              placeholder={sub.hasManualNodeUri ? '已使用 DPAPI 加密保存，留空不修改' : '粘贴节点分享链接...'}
+              placeholder={sub.hasManualNodeUri ? t('已使用 DPAPI 加密保存，留空不修改') : t('粘贴节点分享链接...')}
               className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs font-mono"
             />
           </label>
@@ -178,32 +180,32 @@ export function SubscriptionTab({
           <>
             <label className="flex flex-col gap-1">
               <span className="text-[11px] text-warm-muted">
-                前置代理订阅链接（支持 Clash YAML / Base64 / 通用订阅，DPAPI 加密存储）
+                {t('前置代理订阅链接（支持 Clash YAML / Base64 / 通用订阅，DPAPI 加密存储）')}
               </span>
               <input
                 type="password"
                 value={subUrl}
                 onChange={(e) => setSubUrl(e.target.value)}
-                placeholder={sub.hasUrl ? `已加密保存 (${sub.maskedUrl})，留空不修改` : 'https://...'}
+                placeholder={sub.hasUrl ? t('已加密保存 ({0})，留空不修改', sub.maskedUrl) : 'https://...'}
                 className="w-full rounded-lg border border-warm-border px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
 
             <div className="grid grid-cols-2 gap-2">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] text-warm-muted">订阅拉取方式</span>
+                <span className="text-[11px] text-warm-muted">{t('订阅拉取方式')}</span>
                 <select
                   value={fetchMode}
                   onChange={(e) => setFetchMode(e.target.value)}
                   className="rounded-lg border border-warm-border px-2 py-1.5 bg-white"
                 >
-                  <option value="physical_direct">物理网卡直连（推荐）</option>
-                  <option value="system_proxy">走当前系统代理拉取</option>
+                  <option value="physical_direct">{t('物理网卡直连（推荐）')}</option>
+                  <option value="system_proxy">{t('走当前系统代理拉取')}</option>
                 </select>
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] text-warm-muted">自动刷新间隔（小时）</span>
+                <span className="text-[11px] text-warm-muted">{t('自动刷新间隔（小时）')}</span>
                 <input
                   type="number"
                   min={1}
@@ -216,19 +218,19 @@ export function SubscriptionTab({
 
             <div className="grid grid-cols-2 gap-2">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] text-warm-muted">调度模式</span>
+                <span className="text-[11px] text-warm-muted">{t('调度模式')}</span>
                 <select
                   value={dispatchMode}
                   onChange={(e) => setDispatchMode(e.target.value)}
                   className="rounded-lg border border-warm-border px-2 py-1.5 bg-white"
                 >
-                  <option value="auto">智能优选 + 自动故障切换</option>
-                  <option value="manual">手动锁定单个前置节点</option>
+                  <option value="auto">{t('智能优选 + 自动故障切换')}</option>
+                  <option value="manual">{t('手动锁定单个前置节点')}</option>
                 </select>
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] text-warm-muted">地区关键词过滤（正则）</span>
+                <span className="text-[11px] text-warm-muted">{t('地区关键词过滤（正则）')}</span>
                 <input
                   value={regionFilterRegex}
                   onChange={(e) => setRegionFilterRegex(e.target.value)}
@@ -241,7 +243,7 @@ export function SubscriptionTab({
               <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 flex flex-col gap-2">
                 <div className="flex items-start gap-1.5 text-[11px] text-amber-900">
                   <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-700" />
-                  <span>物理网卡直连拉取订阅失败，若机场订阅域名需代理访问，可一键改走当前系统代理重试。</span>
+                  <span>{t('物理网卡直连拉取订阅失败，若机场订阅域名需代理访问，可一键改走当前系统代理重试。')}</span>
                 </div>
                 <button
                   type="button"
@@ -249,7 +251,7 @@ export function SubscriptionTab({
                   onClick={handleRetryViaSystemProxy}
                   className="self-start px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-medium"
                 >
-                  改用当前系统代理重试
+                  {t('改用当前系统代理重试')}
                 </button>
               </div>
             )}
@@ -262,7 +264,7 @@ export function SubscriptionTab({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-warm-ink font-medium"
               >
                 {refreshing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                <span>刷新订阅节点</span>
+                <span>{t('刷新订阅节点')}</span>
               </button>
 
               <button
@@ -271,7 +273,7 @@ export function SubscriptionTab({
                 onClick={handleSave}
                 className="px-4 py-1.5 rounded-full bg-warm-primary hover:bg-warm-primaryHover text-white font-medium"
               >
-                {saving ? '保存中...' : '保存配置'}
+                {saving ? t('保存中...') : t('保存配置')}
               </button>
             </div>
           </>
@@ -285,7 +287,7 @@ export function SubscriptionTab({
               onClick={handleSave}
               className="px-4 py-1.5 rounded-full bg-warm-primary hover:bg-warm-primaryHover text-white font-medium"
             >
-              {saving ? '保存中...' : '保存配置'}
+              {saving ? t('保存中...') : t('保存配置')}
             </button>
           </div>
         )}
@@ -295,25 +297,25 @@ export function SubscriptionTab({
         <div className="rounded-2xl bg-white border border-warm-border p-3.5 flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <div>
-              <span className="font-semibold text-warm-ink">前置节点列表（{sub.cachedNodes.length} 个）</span>
+              <span className="font-semibold text-warm-ink">{t('前置节点列表（{0} 个）', sub.cachedNodes.length)}</span>
               {activeFrontlineNode && (
-                <p className="text-[11px] text-emerald-700 mt-0.5">当前生效前置：{activeFrontlineNode}</p>
+                <p className="text-[11px] text-emerald-700 mt-0.5">{t('当前生效前置：{0}', activeFrontlineNode)}</p>
               )}
             </div>
             <button
               type="button"
               disabled={testingDelays || (gatewayStatus !== 'READY' && gatewayStatus !== 'RUNNING')}
               onClick={handleTestDelays}
-              title={gatewayStatus === 'READY' || gatewayStatus === 'RUNNING' ? '测速全部前置节点' : '连接专线后可执行真实延迟测速'}
+              title={gatewayStatus === 'READY' || gatewayStatus === 'RUNNING' ? t('测速全部前置节点') : t('连接专线后可执行真实延迟测速')}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-warm-border hover:bg-stone-50 disabled:opacity-50"
             >
               {testingDelays ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Gauge className="w-3.5 h-3.5" />}
-              <span>测速</span>
+              <span>{t('测速')}</span>
             </button>
           </div>
 
           {sub.cachedNodes.length === 0 ? (
-            <p className="text-[11px] text-warm-muted py-2">尚未拉取订阅节点</p>
+            <p className="text-[11px] text-warm-muted py-2">{t('尚未拉取订阅节点')}</p>
           ) : (
             <div className="max-h-48 overflow-y-auto divide-y divide-warm-border/70 border border-warm-border rounded-xl">
               {sub.cachedNodes.map((n) => {
@@ -336,7 +338,7 @@ export function SubscriptionTab({
                       <div className="text-[10.5px] text-warm-muted uppercase">{n.type}</div>
                     </div>
                     <span className="text-[11px] font-mono shrink-0 text-warm-muted">
-                      {ms === undefined ? '点击锁定' : ms < 0 ? '超时' : `${ms}ms`}
+                      {ms === undefined ? t('点击锁定') : ms < 0 ? t('超时') : `${ms}ms`}
                     </span>
                   </button>
                 );

@@ -1,3 +1,4 @@
+import { useLanguage, type Translate } from '../i18n/Language';
 interface StatusHeroProps {
   status: string;
   profileName?: string;
@@ -7,7 +8,8 @@ interface StatusHeroProps {
 }
 
 export function StatusHero({ status, profileName, hasProfiles, subtitle, compact = false }: StatusHeroProps) {
-  const meta = resolveHeroMeta(status, profileName, hasProfiles, subtitle);
+  const { t } = useLanguage();
+  const meta = resolveHeroMeta(t, status, profileName, hasProfiles, subtitle);
 
   return (
     <div className={`airlock-hero flex flex-col items-center text-center ${compact ? 'pt-0.5 pb-1' : 'pt-1 pb-2'}`}>
@@ -53,6 +55,7 @@ export function StatusHero({ status, profileName, hasProfiles, subtitle, compact
 }
 
 function resolveHeroMeta(
+  t: Translate,
   status: string,
   profileName: string | undefined,
   hasProfiles: boolean,
@@ -60,8 +63,8 @@ function resolveHeroMeta(
 ) {
   if (!hasProfiles) {
     return {
-      title: '欢迎使用 Airlock',
-      sub: '请先添加静态 ISP 专线档案或启用前置订阅直出以开启隔离入口',
+      title: t('欢迎使用 Airlock'),
+      sub: t('请先添加静态 ISP 专线档案或启用前置订阅直出以开启隔离入口'),
       ringClass: 'bg-stone-100 border-warm-border',
       iconClass: 'text-stone-500',
       dotColor: '#A8A29E',
@@ -69,12 +72,12 @@ function resolveHeroMeta(
     };
   }
 
-  const label = profileName || '专用入口';
+  const label = profileName || t('专用入口');
   switch (status) {
     case 'CONNECTING':
       return {
-        title: '正在连接',
-        sub: subtitle || `${label}正在绑定物理网卡与链式代理`,
+        title: t('正在连接'),
+        sub: subtitle || t('{0}正在绑定物理网卡与链式代理', label),
         ringClass: 'bg-amber-50 border-amber-200',
         iconClass: 'text-amber-700',
         dotColor: '#D97706',
@@ -82,8 +85,8 @@ function resolveHeroMeta(
       };
     case 'CHECKING':
       return {
-        title: '正在检查',
-        sub: subtitle || '正在校验出口 IP、DNS 与防绕行状态',
+        title: t('正在检查'),
+        sub: subtitle || t('正在校验出口 IP、DNS 与防绕行状态'),
         ringClass: 'bg-amber-50 border-amber-200',
         iconClass: 'text-amber-700',
         dotColor: '#D97706',
@@ -91,8 +94,8 @@ function resolveHeroMeta(
       };
     case 'READY':
       return {
-        title: '通道就绪',
-        sub: subtitle || `${label}已连接，全部体检通过`,
+        title: t('通道就绪'),
+        sub: subtitle || t('{0}已连接，全部体检通过', label),
         ringClass: 'bg-emerald-50 border-emerald-200',
         iconClass: 'text-emerald-700',
         dotColor: '#10B981',
@@ -100,8 +103,8 @@ function resolveHeroMeta(
       };
     case 'RUNNING':
       return {
-        title: '已进入',
-        sub: subtitle || `${label}已连接并持续保护中`,
+        title: t('已进入'),
+        sub: subtitle || t('{0}已连接并持续保护中', label),
         ringClass: 'bg-red-50 border-red-200',
         iconClass: 'text-warm-primary',
         dotColor: '#10B981',
@@ -109,8 +112,8 @@ function resolveHeroMeta(
       };
     case 'ENV_FROZEN':
       return {
-        title: '此环境已冻结保护',
-        sub: subtitle || '仅切断当前环境的外网通道与裸包，其他隔离环境不受影响',
+        title: t('此环境已冻结保护'),
+        sub: subtitle || t('仅切断当前环境的外网通道与裸包，其他隔离环境不受影响'),
         ringClass: 'bg-amber-50 border-amber-300',
         iconClass: 'text-amber-700',
         dotColor: '#F59E0B',
@@ -118,8 +121,8 @@ function resolveHeroMeta(
       };
     case 'FROZEN':
       return {
-        title: '全局已冻结保护',
-        sub: subtitle || '全部通道已断开并切断所有受控进程外网访问',
+        title: t('全局已冻结保护'),
+        sub: subtitle || t('全部通道已断开并切断所有受控进程外网访问'),
         ringClass: 'bg-orange-50 border-orange-300',
         iconClass: 'text-orange-700',
         dotColor: '#EA580C',
@@ -127,8 +130,8 @@ function resolveHeroMeta(
       };
     case 'ERROR':
       return {
-        title: '检查未通过',
-        sub: subtitle || '请检查前置节点、订阅或静态 ISP 配置',
+        title: t('检查未通过'),
+        sub: subtitle || t('请检查前置节点、订阅或静态 ISP 配置'),
         ringClass: 'bg-red-50 border-red-200',
         iconClass: 'text-red-600',
         dotColor: '#DC2626',
@@ -136,8 +139,8 @@ function resolveHeroMeta(
       };
     default:
       return {
-        title: '未连接',
-        sub: subtitle || `${label}待命，点击下方按钮开始检查`,
+        title: t('未连接'),
+        sub: subtitle || t('{0}待命，点击下方按钮开始检查', label),
         ringClass: 'bg-stone-100 border-warm-border',
         iconClass: 'text-stone-500',
         dotColor: '#9CA3AF',

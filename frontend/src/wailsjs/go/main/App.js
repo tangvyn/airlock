@@ -202,6 +202,10 @@ export function SetElevatedShortcut(arg1) {
   return window['go']['main']['App']['SetElevatedShortcut'](arg1);
 }
 
+export function SetUILanguage(arg1) {
+  return window['go']['main']['App']['SetUILanguage'](arg1);
+}
+
 export function ShowWindow() {
   return window['go']['main']['App']['ShowWindow']();
 }

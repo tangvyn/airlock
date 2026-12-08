@@ -1,0 +1,13 @@
+Airlock 安装包附带以下独立组件。组件的完整许可证随本文件安装。
+
+mihomo v1.19.34
+GNU General Public License v3.0
+许可证文件 mihomo-LICENSE.txt
+官方发布 https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34
+对应源码 https://github.com/MetaCubeX/mihomo/archive/refs/tags/v1.19.34.zip
+
+WinDivert 2.2.2-A (x64)
+GNU Lesser General Public License v3.0 或 GNU General Public License v2.0
+许可证文件 WinDivert-LICENSE.txt
+官方发布 https://github.com/basil00/WinDivert/releases/tag/v2.2.2
+对应源码 https://github.com/basil00/WinDivert/archive/refs/tags/v2.2.2.zip

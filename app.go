@@ -27,7 +27,7 @@ import (
 	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-const AppVersion = "0.1.0"
+const AppVersion = "0.1.1"
 
 // DependencyItem describes readiness of an external runtime binary or driver.
 type DependencyItem struct {
@@ -159,6 +159,7 @@ type App struct {
 	allowExit              atomic.Bool
 	cleanupOnce            sync.Once
 	runtimeDir             string
+	uiLang                 string
 }
 
 // NewApp constructs the App coordinator.
@@ -176,6 +177,7 @@ func NewApp(icons tray.Icons) *App {
 		appliedDomainRoutesSig: make(map[string]string),
 		roleRoutes:             make(map[string]divert.RouteTarget),
 		frozenApps:             make(map[string]bool),
+		uiLang:                 "zh-CN",
 	}
 }
 
@@ -212,7 +214,7 @@ func (a *App) startup(ctx context.Context) {
 			wailsRuntime.EventsEmit(a.ctx, "airlock:state", snap)
 		}
 		if a.tray != nil {
-			a.tray.SetState(snap.Status, trayTooltipForState(snap))
+			a.tray.SetState(snap.Status, a.trayTooltipForState(snap))
 		}
 	})
 
@@ -253,11 +255,19 @@ func (a *App) startup(ctx context.Context) {
 		a.log.Warn("tray", "系统托盘初始化失败: %v", err)
 	} else {
 		a.tray = t
+		a.mu.Lock()
+		lang := a.uiLang
+		a.mu.Unlock()
+		if lang != "" {
+			a.tray.SetLanguage(lang)
+		}
 		if a.store != nil {
 			if activeApp, ok := a.store.ActiveApp(); ok {
 				a.tray.SetActiveAppLabel(activeApp.Name)
 			}
 		}
+		snap := a.machine.Current()
+		a.tray.SetState(snap.Status, a.trayTooltipForState(snap))
 	}
 
 	if a.store != nil && a.store.Get().Settings.AutoConnectOnLaunch {
@@ -2720,10 +2730,16 @@ func (a *App) BrowseAppExe() (string, error) {
 	if a.ctx == nil {
 		return "", errors.New("窗口上下文未就绪")
 	}
+	title := "选择受控应用可执行文件 (*.exe)"
+	filterName := "Windows 可执行文件 (*.exe)"
+	if a.isEnglishUI() {
+		title = "Select Managed App Executable (*.exe)"
+		filterName = "Windows Executables (*.exe)"
+	}
 	return wailsRuntime.OpenFileDialog(a.ctx, wailsRuntime.OpenDialogOptions{
-		Title: "选择受控应用可执行文件 (*.exe)",
+		Title: title,
 		Filters: []wailsRuntime.FileFilter{
-			{DisplayName: "Windows 可执行文件 (*.exe)", Pattern: "*.exe"},
+			{DisplayName: filterName, Pattern: "*.exe"},
 		},
 	})
 }
@@ -2732,8 +2748,12 @@ func (a *App) BrowseWorkDir() (string, error) {
 	if a.ctx == nil {
 		return "", errors.New("窗口上下文未就绪")
 	}
+	title := "选择默认工作目录"
+	if a.isEnglishUI() {
+		title = "Select Default Working Directory"
+	}
 	return wailsRuntime.OpenDirectoryDialog(a.ctx, wailsRuntime.OpenDialogOptions{
-		Title: "选择默认工作目录",
+		Title: title,
 	})
 }
 
@@ -2785,10 +2805,16 @@ func (a *App) BrowseAndImportShortcutForApp(appID string) (process.ShortcutInfo,
 	if a.ctx == nil {
 		return process.ShortcutInfo{}, errors.New("窗口上下文未就绪")
 	}
+	title := "选择应用快捷方式 (.lnk)"
+	filterName := "Windows 快捷方式 (*.lnk)"
+	if a.isEnglishUI() {
+		title = "Select Application Shortcut (.lnk)"
+		filterName = "Windows Shortcuts (*.lnk)"
+	}
 	lnkPath, err := wailsRuntime.OpenFileDialog(a.ctx, wailsRuntime.OpenDialogOptions{
-		Title: "选择应用快捷方式 (.lnk)",
+		Title: title,
 		Filters: []wailsRuntime.FileFilter{
-			{DisplayName: "Windows 快捷方式 (*.lnk)", Pattern: "*.lnk"},
+			{DisplayName: filterName, Pattern: "*.lnk"},
 		},
 	})
 	if err != nil || strings.TrimSpace(lnkPath) == "" {
@@ -2877,10 +2903,16 @@ func (a *App) BrowseBrowserExe() (string, error) {
 	if a.ctx == nil {
 		return "", errors.New("窗口上下文未就绪")
 	}
+	title := "选择隔离登录浏览器可执行文件"
+	filterName := "浏览器可执行文件 (*.exe)"
+	if a.isEnglishUI() {
+		title = "Select Isolated Browser Executable"
+		filterName = "Browser Executables (*.exe)"
+	}
 	return wailsRuntime.OpenFileDialog(a.ctx, wailsRuntime.OpenDialogOptions{
-		Title: "选择隔离登录浏览器可执行文件",
+		Title: title,
 		Filters: []wailsRuntime.FileFilter{
-			{DisplayName: "浏览器可执行文件 (*.exe)", Pattern: "*.exe"},
+			{DisplayName: filterName, Pattern: "*.exe"},
 		},
 	})
 }
@@ -2913,11 +2945,17 @@ func (a *App) ExportDiagnostics() (string, error) {
 	if a.ctx == nil {
 		return "", errors.New("窗口上下文未就绪")
 	}
+	title := "导出脱敏诊断信息"
+	filterName := "文本诊断报告 (*.txt)"
+	if a.isEnglishUI() {
+		title = "Export Sanitized Diagnostics"
+		filterName = "Diagnostics Text Report (*.txt)"
+	}
 	savePath, err := wailsRuntime.SaveFileDialog(a.ctx, wailsRuntime.SaveDialogOptions{
-		Title:           "导出脱敏诊断信息",
+		Title:           title,
 		DefaultFilename: fmt.Sprintf("airlock-diagnostics-%s.txt", time.Now().Format("20060102-150405")),
 		Filters: []wailsRuntime.FileFilter{
-			{DisplayName: "文本诊断报告 (*.txt)", Pattern: "*.txt"},
+			{DisplayName: filterName, Pattern: "*.txt"},
 		},
 	})
 	if err != nil || savePath == "" {
@@ -2966,7 +3004,47 @@ func resolveRuntimeAsset(name string) string {
 	return ""
 }
 
-func trayTooltipForState(snap state.Snapshot) string {
+// SetUILanguage synchronizes the UI language with native tray labels and dialogs.
+func (a *App) SetUILanguage(lang string) {
+	normalized := "zh-CN"
+	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(lang)), "en") {
+		normalized = "en"
+	}
+	a.mu.Lock()
+	a.uiLang = normalized
+	trayRef := a.tray
+	a.mu.Unlock()
+
+	if trayRef != nil {
+		trayRef.SetLanguage(normalized)
+		snap := a.machine.Current()
+		trayRef.SetState(snap.Status, a.trayTooltipForState(snap))
+	}
+}
+
+func (a *App) isEnglishUI() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.uiLang == "en"
+}
+
+func (a *App) trayTooltipForState(snap state.Snapshot) string {
+	if a.isEnglishUI() {
+		switch snap.Status {
+		case state.StatusReady:
+			return "Airlock — Channels ready"
+		case state.StatusRunning:
+			return fmt.Sprintf("Airlock — Protected (%d managed)", snap.TrackedPIDCount)
+		case state.StatusFrozen:
+			return "Airlock — Frozen (network blocked)"
+		case state.StatusChecking, state.StatusConnecting:
+			return "Airlock — Connecting & checking"
+		case state.StatusError:
+			return "Airlock — Channel error"
+		default:
+			return "Airlock — Disconnected"
+		}
+	}
 	switch snap.Status {
 	case state.StatusReady:
 		return "Airlock — 专线就绪"

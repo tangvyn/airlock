@@ -107,6 +107,8 @@ export function SetActiveProfile(arg1:string):Promise<config.ConfigView>;
 
 export function SetElevatedShortcut(arg1:boolean):Promise<boolean>;
 
+export function SetUILanguage(arg1:string):Promise<void>;
+
 export function ShowWindow():Promise<void>;
 
 export function TestFrontlineDelays():Promise<Record<string, number>>;

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Route, Sparkles, Trash2 } from 'lucide-react';
 import { GetDomainRoutePresets } from '../../wailsjs/go/main/App';
@@ -62,6 +63,7 @@ export function DomainRoutesEditor({
   appDefaultProfileId,
   onChange,
 }: DomainRoutesEditorProps) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(rules.length > 0);
   const [presets, setPresets] = useState<config.DomainRoutePreset[]>([]);
   const [presetPickerOpen, setPresetPickerOpen] = useState(false);
@@ -103,7 +105,7 @@ export function DomainRoutesEditor({
     setPresetPickerOpen(false);
     const nextRule: DomainRouteDraft = {
       id: '',
-      name: '自定义服务分流',
+      name: t('自定义服务分流'),
       presetKey: '',
       domainsText: '',
       targetProfileId: pickDefaultTargetProfileId(),
@@ -148,7 +150,7 @@ export function DomainRoutesEditor({
           )}
           <Route className="w-3.5 h-3.5 text-warm-primary shrink-0" />
           <span className="font-semibold text-warm-ink text-xs truncate">
-            环境内域名分流（插件跨区出口）
+            {t('环境内域名分流（插件跨区出口）')}
           </span>
         </div>
 
@@ -159,7 +161,7 @@ export function DomainRoutesEditor({
               : 'bg-stone-100 text-warm-muted'
           }`}
         >
-          {enabledCount > 0 ? `已启用 ${enabledCount} 条` : '未配置'}
+          {enabledCount > 0 ? t('已启用 {0} 条', enabledCount) : t('未配置')}
         </span>
       </button>
 
@@ -172,7 +174,7 @@ export function DomainRoutesEditor({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-[11px] font-medium text-warm-ink transition-colors"
             >
               <Sparkles className="w-3 h-3 text-warm-primary" />
-              <span>从预设一键添加</span>
+              <span>{t('从预设一键添加')}</span>
               <ChevronDown className="w-3 h-3 text-warm-muted" />
             </button>
 
@@ -182,7 +184,7 @@ export function DomainRoutesEditor({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-warm-border bg-white hover:bg-stone-50 text-[11px] font-medium text-warm-ink transition-colors"
             >
               <Plus className="w-3 h-3" />
-              <span>自定义规则</span>
+              <span>{t('自定义规则')}</span>
             </button>
           </div>
 
@@ -196,11 +198,11 @@ export function DomainRoutesEditor({
                   className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-warm-border/80 hover:border-warm-primary/50 hover:bg-red-50/30 text-left transition-colors"
                 >
                   <div className="min-w-0">
-                    <div className="text-[11.5px] font-medium text-warm-ink">{p.name}</div>
-                    <div className="text-[10.5px] text-warm-muted truncate">{p.description}</div>
+                    <div className="text-[11.5px] font-medium text-warm-ink">{t(p.name)}</div>
+                    <div className="text-[10.5px] text-warm-muted truncate">{t(p.description)}</div>
                   </div>
                   <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-stone-100 text-warm-ink shrink-0">
-                    添加
+                    {t('添加')}
                   </span>
                 </button>
               ))}
@@ -209,7 +211,7 @@ export function DomainRoutesEditor({
 
           {rules.length === 0 ? (
             <div className="rounded-lg bg-warm-panel/60 border border-dashed border-warm-border px-3 py-2.5 text-[11px] text-warm-muted text-center">
-              暂无域名分流规则；所有域名默认走本环境绑定出口。
+              {t('暂无域名分流规则；所有域名默认走本环境绑定出口。')}
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -228,12 +230,12 @@ export function DomainRoutesEditor({
                         type="checkbox"
                         checked={rule.enabled}
                         onChange={(e) => updateAt(idx, { enabled: e.target.checked })}
-                        title="启用或停用此规则"
+                        title={t('启用或停用此规则')}
                       />
                       <input
                         value={rule.name}
                         onChange={(e) => updateAt(idx, { name: e.target.value })}
-                        placeholder="规则名称（如 OpenAI / Codex）"
+                        placeholder={t('规则名称（如 OpenAI / Codex）')}
                         className="flex-1 min-w-0 rounded-lg border border-warm-border bg-white px-2 py-1 text-[11.5px] font-medium"
                       />
                     </div>
@@ -243,7 +245,7 @@ export function DomainRoutesEditor({
                         type="button"
                         disabled={idx === 0}
                         onClick={() => moveAt(idx, -1)}
-                        title="上移优先级"
+                        title={t('上移优先级')}
                         className="p-1 rounded text-warm-muted hover:text-warm-ink hover:bg-stone-200/60 disabled:opacity-30"
                       >
                         <ArrowUp className="w-3 h-3" />
@@ -252,7 +254,7 @@ export function DomainRoutesEditor({
                         type="button"
                         disabled={idx === rules.length - 1}
                         onClick={() => moveAt(idx, 1)}
-                        title="下移优先级"
+                        title={t('下移优先级')}
                         className="p-1 rounded text-warm-muted hover:text-warm-ink hover:bg-stone-200/60 disabled:opacity-30"
                       >
                         <ArrowDown className="w-3 h-3" />
@@ -260,7 +262,7 @@ export function DomainRoutesEditor({
                       <button
                         type="button"
                         onClick={() => removeAt(idx)}
-                        title="删除规则"
+                        title={t('删除规则')}
                         className="p-1 rounded text-stone-400 hover:text-red-600 hover:bg-red-50"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -269,18 +271,18 @@ export function DomainRoutesEditor({
                   </div>
 
                   <label className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-warm-muted shrink-0">目标出口</span>
+                    <span className="text-warm-muted shrink-0">{t('目标出口')}</span>
                     <select
                       value={rule.targetProfileId}
                       onChange={(e) => updateAt(idx, { targetProfileId: e.target.value })}
                       className="flex-1 rounded-lg border border-warm-border bg-white px-2 py-1 text-[11.5px]"
                     >
-                      <option value="">请选择目标出口档案...</option>
-                      <option value="__subscription_only__">仅前置订阅代理</option>
+                      <option value="">{t('请选择目标出口档案...')}</option>
+                      <option value="__subscription_only__">{t('仅前置订阅代理')}</option>
                       {profiles.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name}
-                          {p.regionTag ? ` · ${p.regionTag}` : ''}
+                          {p.regionTag ? ` · ${t(p.regionTag)}` : ''}
                         </option>
                       ))}
                     </select>
@@ -291,11 +293,11 @@ export function DomainRoutesEditor({
                       rows={2}
                       value={rule.domainsText}
                       onChange={(e) => updateAt(idx, { domainsText: e.target.value })}
-                      placeholder={'每行或逗号分隔域名，如：\nopenai.com\nfull:auth0.openai.com\nkeyword:codex'}
+                      placeholder={t('每行或逗号分隔域名，如：\nopenai.com\nfull:auth0.openai.com\nkeyword:codex')}
                       className="w-full rounded-lg border border-warm-border bg-white px-2 py-1.5 font-mono text-[11px] leading-snug resize-y"
                     />
                     <span className="text-[10px] text-warm-muted">
-                      纯域名默认后缀匹配（含子域名）；可选前缀 <code className="font-mono">full:</code> 精确匹配或 <code className="font-mono">keyword:</code> 关键词
+                      {t('纯域名默认后缀匹配（含子域名）；可选前缀')} <code className="font-mono">full:</code> {t('精确匹配或')} <code className="font-mono">keyword:</code> {t('关键词')}
                     </span>
                   </label>
                 </div>
@@ -304,7 +306,7 @@ export function DomainRoutesEditor({
           )}
 
           <p className="text-[10.5px] text-warm-muted leading-relaxed">
-            命中规则的域名走指定出口（含 DNS 对齐），其余全部走本环境默认出口，零直连泄漏。
+            {t('命中规则的域名走指定出口（含 DNS 对齐），其余全部走本环境默认出口，零直连泄漏。')}
           </p>
         </div>
       )}

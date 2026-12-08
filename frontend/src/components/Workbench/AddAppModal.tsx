@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import { useEffect, useState } from 'react';
 import { AppWindow, Cpu, Plus, Sparkles, Terminal, X } from 'lucide-react';
 import { AutoDetectAppExe, GetAppPresets, SaveTargetApp } from '../../wailsjs/go/main/App';
@@ -18,6 +19,7 @@ export function AddAppModal({
   onCreated,
   onNotify,
 }: AddAppModalProps) {
+  const { t } = useLanguage();
   const [presets, setPresets] = useState<config.AppPreset[]>([]);
   const [customMode, setCustomMode] = useState(false);
   const [customName, setCustomName] = useState('');
@@ -81,17 +83,17 @@ export function AddAppModal({
     });
     const msg =
       preset.kind === 'cli_terminal'
-        ? `已新建隔离终端「${preset.name}」`
+        ? t('已新建隔离终端「{0}」', t(preset.name))
         : detected
-          ? `已新建「${preset.name}」并自动识别路径`
-          : `已新建「${preset.name}」（暂未检测到可执行文件，请在右侧选择 .exe 或导入 .lnk）`;
+          ? t('已新建「{0}」并自动识别路径', t(preset.name))
+          : t('已新建「{0}」（暂未检测到可执行文件，请在右侧选择 .exe 或导入 .lnk）', t(preset.name));
     await createApp(payload, true);
     onNotify(msg);
   };
 
   const handleCreateCustom = async () => {
     if (!customName.trim()) {
-      onNotify('请输入自定义环境名称', true);
+      onNotify(t('请输入自定义环境名称'), true);
       return;
     }
     const payload = new config.TargetApp({
@@ -110,7 +112,7 @@ export function AddAppModal({
       enabled: true,
     });
     await createApp(payload, customKind !== 'cli_terminal');
-    onNotify(`已新建自定义隔离环境「${customName.trim()}」`);
+    onNotify(t('已新建自定义隔离环境「{0}」', customName.trim()));
   };
 
   return (
@@ -119,7 +121,7 @@ export function AddAppModal({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-warm-primary" />
-            <h3 className="text-sm font-semibold text-warm-ink">新建隔离环境</h3>
+            <h3 className="text-sm font-semibold text-warm-ink">{t('新建隔离环境')}</h3>
           </div>
           <button
             type="button"
@@ -133,7 +135,7 @@ export function AddAppModal({
         {!customMode ? (
           <>
             <p className="text-xs text-warm-muted">
-              从预设一键添加常用 AI 工具（独立隔离进程树与专属出口），或创建自定义隔离环境：
+              {t('从预设一键添加常用 AI 工具（独立隔离进程树与专属出口），或创建自定义隔离环境：')}
             </p>
             <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-1.5 pr-0.5">
               {presets.map((p) => (
@@ -147,12 +149,12 @@ export function AddAppModal({
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-warm-ink flex items-center gap-1.5">
                       <KindIcon kind={p.kind} />
-                      <span>{p.name}</span>
+                      <span>{t(p.name)}</span>
                     </div>
-                    <div className="text-[11px] text-warm-muted truncate mt-0.5">{p.description}</div>
+                    <div className="text-[11px] text-warm-muted truncate mt-0.5">{t(p.description)}</div>
                   </div>
                   <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white border border-warm-border text-warm-ink font-medium shrink-0">
-                    添加
+                    {t('添加')}
                   </span>
                 </button>
               ))}
@@ -164,31 +166,31 @@ export function AddAppModal({
               className="w-full py-2 rounded-xl border border-dashed border-warm-border hover:border-stone-400 text-xs font-medium text-warm-ink inline-flex items-center justify-center gap-1.5 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>自定义添加其他应用 / 终端 / 原生工具</span>
+              <span>{t('自定义添加其他应用 / 终端 / 原生工具')}</span>
             </button>
           </>
         ) : (
           <div className="flex flex-col gap-3 text-xs">
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] text-warm-muted">环境名称</span>
+              <span className="text-[11px] text-warm-muted">{t('环境名称')}</span>
               <input
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
-                placeholder="如 Gemini CLI / Windsurf / 自定义工具"
+                placeholder={t('如 Gemini CLI / Windsurf / 自定义工具')}
                 className="rounded-lg border border-warm-border px-2.5 py-2"
               />
             </label>
 
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] text-warm-muted">隔离启动类型</span>
+              <span className="text-[11px] text-warm-muted">{t('隔离启动类型')}</span>
               <select
                 value={customKind}
                 onChange={(e) => setCustomKind(e.target.value)}
                 className="rounded-lg border border-warm-border px-2.5 py-2 bg-white"
               >
-                <option value="electron">Electron / Chromium 桌面端</option>
-                <option value="cli_terminal">CLI 隔离终端</option>
-                <option value="generic_exe">通用原生程序 (.exe)</option>
+                <option value="electron">{t('Electron / Chromium 桌面端')}</option>
+                <option value="cli_terminal">{t('CLI 隔离终端')}</option>
+                <option value="generic_exe">{t('通用原生程序 (.exe)')}</option>
               </select>
             </label>
 
@@ -198,7 +200,7 @@ export function AddAppModal({
                 onClick={() => setCustomMode(false)}
                 className="flex-1 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-warm-ink font-medium"
               >
-                返回预设列表
+                {t('返回预设列表')}
               </button>
               <button
                 type="button"
@@ -206,7 +208,7 @@ export function AddAppModal({
                 onClick={() => void handleCreateCustom()}
                 className="flex-1 py-2 rounded-full bg-warm-primary hover:bg-warm-primaryHover text-white font-semibold disabled:opacity-60"
               >
-                {saving ? '创建中...' : '确认创建'}
+                {saving ? t('创建中...') : t('确认创建')}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import { Activity, Cpu, ShieldAlert } from 'lucide-react';
 import type { logger } from '../../wailsjs/go/models';
 import { DiagnosticsTab } from '../SettingsDrawer/DiagnosticsTab';
@@ -19,12 +20,13 @@ export function DiagnosticsView({
   onRefreshLogs,
   onNotify,
 }: DiagnosticsViewProps) {
+  const { t } = useLanguage();
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-warm-bg">
       <div className="shrink-0 px-5 pt-4 pb-3 bg-warm-card border-b border-warm-border">
-        <h2 className="text-base font-semibold text-warm-ink">诊断与实时日志</h2>
+        <h2 className="text-base font-semibold text-warm-ink">{t('诊断与实时日志')}</h2>
         <p className="text-[11px] text-warm-muted mt-0.5">
-          WinDivert 内核实时接管遥测、冻结阻断计数与脱敏事件流
+          {t('WinDivert 内核实时接管遥测、冻结阻断计数与脱敏事件流')}
         </p>
       </div>
 
@@ -32,17 +34,17 @@ export function DiagnosticsView({
         <div className="shrink-0 grid grid-cols-3 gap-3 max-w-[660px] w-full mx-auto">
           <MetricCard
             icon={<Cpu className="w-4 h-4 text-emerald-700" />}
-            label="受控进程总数"
+            label={t('受控进程总数')}
             value={trackedPidCount}
           />
           <MetricCard
             icon={<Activity className="w-4 h-4 text-warm-primary" />}
-            label="WinDivert 接管包数"
+            label={t('WinDivert 接管包数')}
             value={interceptedPackets}
           />
           <MetricCard
             icon={<ShieldAlert className="w-4 h-4 text-amber-600" />}
-            label="WinDivert 拦截丢弃"
+            label={t('WinDivert 拦截丢弃')}
             value={blockedPackets}
           />
         </div>

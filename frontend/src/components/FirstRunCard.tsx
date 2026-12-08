@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 
 interface FirstRunCardProps {
@@ -6,9 +7,10 @@ interface FirstRunCardProps {
 }
 
 export function FirstRunCard({ onOpenProfiles, onOpenSubscription }: FirstRunCardProps) {
+  const { t } = useLanguage();
   return (
     <section className="rounded-2xl bg-warm-panel border border-warm-border p-4 flex flex-col gap-3">
-      <div className="text-xs font-semibold text-warm-ink">首次使用配置引导（3 步开启零泄漏隔离）</div>
+      <div className="text-xs font-semibold text-warm-ink">{t('首次使用配置引导（3 步开启零泄漏隔离）')}</div>
       <div className="flex flex-col gap-2 text-xs text-warm-muted">
         <button
           type="button"
@@ -17,7 +19,7 @@ export function FirstRunCard({ onOpenProfiles, onOpenSubscription }: FirstRunCar
         >
           <span className="flex items-center gap-2 text-warm-ink">
             <CheckCircle2 className="w-3.5 h-3.5 text-warm-primary shrink-0" />
-            1. 添加静态 ISP 专线档案（如无固定 ISP 可跳过看第 2 步）
+            {t('1. 添加静态 ISP 专线档案（如无固定 ISP 可跳过看第 2 步）')}
           </span>
           <ArrowRight className="w-3.5 h-3.5 text-warm-muted" />
         </button>
@@ -29,7 +31,7 @@ export function FirstRunCard({ onOpenProfiles, onOpenSubscription }: FirstRunCar
         >
           <span className="flex items-center gap-2 text-warm-ink">
             <CheckCircle2 className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-            2. 配置前置订阅（支持「仅前置订阅直出」无需静态 ISP）
+            {t('2. 配置前置订阅（支持「仅前置订阅直出」无需静态 ISP）')}
           </span>
           <ArrowRight className="w-3.5 h-3.5 text-warm-muted" />
         </button>
@@ -38,7 +40,7 @@ export function FirstRunCard({ onOpenProfiles, onOpenSubscription }: FirstRunCar
           <span className="w-3.5 h-3.5 rounded-full bg-stone-200 text-stone-600 inline-flex items-center justify-center text-[10px] font-bold shrink-0">
             3
           </span>
-          <span>返回主面板点击「连接并检查专线」，通过后一键启动受控 AI 工具</span>
+          <span>{t('返回主面板点击「连接并检查专线」，通过后一键启动受控 AI 工具')}</span>
         </div>
       </div>
     </section>
