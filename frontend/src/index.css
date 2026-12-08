@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: #F6F5F0;
+  color: #1F1E1B;
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Subtle warm scrollbar for drawer & logs */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D8D3C8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #BDB6A7;
+}
+
+/* Compact adjustments when window height is tight */
+@media (max-height: 660px) {
+  .airlock-hero {
+    padding-top: 0;
+    padding-bottom: 0.25rem;
+  }
+
+  .airlock-hero-icon {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .airlock-hero-icon svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .airlock-hero-title {
+    margin-top: 0.5rem;
+    font-size: 19px;
+  }
+
+  .airlock-action-bar {
+    gap: 0.5rem;
+  }
+}

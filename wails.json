@@ -1,0 +1,21 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Airlock",
+  "outputfilename": "Airlock",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "wailsjsdir": "./frontend/src",
+  "assetdir": "./frontend/dist",
+  "author": {
+    "name": "Tangvyn"
+  },
+  "info": {
+    "companyName": "Tangvyn",
+    "productName": "Airlock",
+    "productVersion": "0.1.0",
+    "copyright": "Copyright © 2026 Tangvyn",
+    "comments": "Airlock - AI Isolation Gateway"
+  }
+}

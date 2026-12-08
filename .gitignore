@@ -1,0 +1,53 @@
+# 本地验收与测试
+/docs/
+*_test.go
+/coverage/
+coverage.out
+
+# 下载的依赖、构建产物与发布包
+/assets/bin/
+/build/bin/
+/.tmp-deps/
+/dist/
+/release/
+/releases/
+*.exe
+*.dll
+*.sys
+*.syso
+*.test
+*.zip
+*.7z
+
+# 前端依赖与构建缓存
+/frontend/node_modules/
+/frontend/dist/
+/frontend/package.json.md5
+*.tsbuildinfo
+
+# 本机配置、日志与诊断导出
+*.log
+.env
+.env.*
+!.env.example
+/config.json
+/config.json.tmp
+runtime-config.yaml
+validate-config.yaml
+airlock-diagnostics-*.txt
+*.pfx
+*.p12
+*.pem
+*.key
+
+# 编辑器和系统生成的文件
+/.vscode/
+/.idea/
+/.codex/
+/.agents/
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.tmp
+*~
